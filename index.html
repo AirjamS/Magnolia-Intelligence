@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magnolia Intelligence — Mississippi Grant & Foundation Research</title>
+  <meta name="description" content="Premium institutional intelligence for Mississippi nonprofits. Search IRS 990 filings, discover shadow foundations, and track your funding pipeline with Magnolia Intelligence.">
+  <meta name="keywords" content="Mississippi grants, nonprofit search, IRS 990, foundations, grant research, ProPublica, NTEE, funding">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Background Effects -->
+  <div class="bg-effects"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- Navbar                                                             -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <a href="#" class="navbar-brand" onclick="ui.showSection('home'); return false;">
+        <div class="navbar-logo">MI</div>
+        <div>
+          <div class="navbar-title">Magnolia Intelligence</div>
+          <div class="navbar-subtitle">Mississippi Grant Research</div>
+        </div>
+      </a>
+      <ul class="navbar-nav">
+        <li>
+          <button class="nav-btn hidden" id="global-back-btn" onclick="ui.goBack()">← Back</button>
+        </li>
+        <li>
+          <button class="nav-btn active" id="nav-home" aria-label="Home">Home</button>
+        </li>
+        <li>
+          <button class="nav-btn" id="nav-grants" aria-label="Grant Opportunities">
+            Grants
+            <span class="badge" style="background: var(--accent-gold);" id="grants-count">0</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-btn" id="nav-saved" aria-label="Saved Organizations">
+            Saved
+            <span class="badge" id="saved-count" style="display:none;">0</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-btn" id="nav-profile" aria-label="My Organization Profile">Profile</button>
+        </li>
+        <li>
+          <button class="nav-btn" id="nav-workspace" aria-label="My Workspace">
+            Workspace
+            <span class="badge" style="background: var(--accent-emerald);" id="workspace-count">PRO</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- Hero Section                                                       -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <div id="home-sections">
+  <section class="hero" id="hero">
+    <div class="hero-content">
+      <h1>
+        Magnolia <span class="gradient-text">Intelligence</span>
+      </h1>
+      <p class="hero-subtitle">
+        Search 18,000+ Mississippi nonprofits and find <strong>grant-giving foundations</strong> that fund your cause. 
+        Explore IRS 990 filings, financial data, and active grant opportunities.
+      </p>
+      <div id="init-error-display" style="display:none; background:#fee2e2; color:#b91c1c; padding:15px; border-radius:8px; margin:20px auto; max-width:800px; border:1px solid #f87171; font-family:monospace; text-align:left;"></div>
+
+      <!-- Search Bar -->
+      <div class="search-container">
+        <div class="search-box">
+          <div class="search-input-row">
+            <span class="search-icon">🔍</span>
+            <input 
+              type="text" 
+              id="search-input" 
+              class="search-input" 
+              placeholder="Search organizations, foundations, churches, schools..."
+              autocomplete="off"
+              aria-label="Search organizations"
+            >
+            <button id="clear-search-btn" class="clear-search-btn" title="Clear search" style="display:none;">&times;</button>
+          </div>
+          <div class="search-filters">
+            <select id="ntee-filter" class="filter-select" aria-label="Filter by category">
+              <option value="">All Categories</option>
+              <option value="A">Arts & Culture</option>
+              <option value="B">Education</option>
+              <option value="C">Environment</option>
+              <option value="E">Health</option>
+              <option value="P">Human Services</option>
+              <option value="Q">International</option>
+              <option value="T">Public Benefit / Philanthropy</option>
+              <option value="X">Religion</option>
+              <option value="Y">Mutual Benefit</option>
+              <option value="Z">Other</option>
+            </select>
+            <select id="ccode-filter" class="filter-select" aria-label="Filter by tax code">
+              <option value="">All Types</option>
+              <option value="3">501(c)(3) — Charitable</option>
+              <option value="4">501(c)(4) — Social Welfare</option>
+              <option value="5">501(c)(5) — Labor/Agriculture</option>
+              <option value="6">501(c)(6) — Business League</option>
+              <option value="7">501(c)(7) — Social/Rec Club</option>
+              <option value="8">501(c)(8) — Fraternal</option>
+              <option value="13">501(c)(13) — Cemetery</option>
+              <option value="19">501(c)(19) — Veterans</option>
+              <option value="92">990-PF — Private Foundation</option>
+            </select>
+            <div id="county-picker-main" class="county-picker">
+              <div class="county-picker-trigger" id="county-trigger-main">
+                <span class="county-picker-placeholder">📍 All Counties</span>
+              </div>
+              <div class="county-picker-dropdown" id="county-dropdown-main">
+                <input type="text" class="county-picker-search" placeholder="Search counties..." id="county-search-main">
+                <div class="county-picker-actions">
+                  <button onclick="ui.countySelectAll('main')">Select All</button>
+                  <button onclick="ui.countyClearAll('main')">Clear All</button>
+                  <button onclick="ui.countySelectRegion('main', 'gulf coast')">Gulf Coast</button>
+                  <button onclick="ui.countySelectRegion('main', 'delta')">Delta</button>
+                  <button onclick="ui.countySelectRegion('main', 'jackson metro')">Jackson Metro</button>
+                  <button onclick="ui.countySelectRegion('main', 'northeast mississippi')">NE MS</button>
+                </div>
+                <div class="county-picker-list" id="county-list-main">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+            <button id="search-btn" class="search-btn" aria-label="Search">
+              Search MS
+            </button>
+            <button class="btn-sm" style="background: var(--accent-blue-dim); border-color: var(--border-accent); color: var(--accent-blue);" onclick="ui.filterMajorFoundations()">Major Foundations Only</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Funders vs Seekers Toggle -->
+      <div class="funders-toggle-bar" id="funders-toggle-bar">
+        <label class="funders-toggle">
+          <input type="checkbox" id="funders-only-toggle">
+          <span class="toggle-slider"></span>
+        </label>
+        <span class="funders-toggle-label">
+          <strong>Funders Only</strong> — Show only grant-giving foundations (990-PF)
+        </span>
+        <span class="funders-hint">
+          💡 Most search results are nonprofits that <em>seek</em> funding. Turn this on to find ones that <em>give</em> it.
+        </span>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-bar">
+        <div class="stat-item">
+          <div class="stat-value" data-stat="nonprofits" data-target="18450" data-suffix="+">0</div>
+          <div class="stat-label">MS Nonprofits</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" data-stat="foundations" data-target="65" data-suffix="+">0</div>
+          <div class="stat-label">Curated Foundations</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" data-stat="grants" data-target="30" data-suffix="+">0</div>
+          <div class="stat-label">Grant Programs</div>
+        </div>
+        <div class="stat-item highlight">
+          <div class="stat-value" id="countdown-count" data-stat="deadlines" data-target="0" data-suffix="">0</div>
+          <div class="stat-label">Priority Deadlines</div>
+        </div>
+      </div>
+
+      <!-- Deadline Countdown Ticker -->
+      <div id="deadline-ticker" class="deadline-ticker hidden">
+        <div class="ticker-header">
+          <span class="ticker-title">🕒 Priority Deadlines (Next 45 Days)</span>
+          <span class="ticker-count" id="ticker-count-label"></span>
+        </div>
+        <div class="ticker-content" id="deadline-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- Main Content                                                       -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <main class="main-content">
+    
+    <!-- ── Home Sections ─────────────────────────────────────────────── -->
+      <!-- Grant Spark Section -->
+      <section class="spark-section" style="display: none;">
+        <div class="spark-card">
+          <div class="spark-header">
+            <span class="spark-icon">⚡</span>
+            <div class="spark-title-group">
+              <h3>Project Spark</h3>
+              <p>Describe your project idea and find matching funders.</p>
+            </div>
+          </div>
+          <div class="spark-input-container">
+            <input type="text" id="spark-input" placeholder="e.g. 'Expanding a youth baseball league in Hattiesburg' or 'New roof for our soup kitchen'..." aria-label="Project Idea">
+            <button class="spark-btn" id="spark-search-btn">Find Matches</button>
+          </div>
+          <div class="spark-tags" id="spark-suggestions">
+            <span class="spark-tag-label">Try:</span>
+            <span class="spark-tag" onclick="ui.setSpark('Summer math camp for girls')">Summer Education</span>
+            <span class="spark-tag" onclick="ui.setSpark('Historic building renovation')">Capital Improvements</span>
+            <span class="spark-tag" onclick="ui.setSpark('Senior citizen meal delivery')">Human Services</span>
+          </div>
+        </div>
+      </section>
+
+      
+      <!-- Category Cards -->
+      <section class="categories-section">
+        <div class="section-header">
+          <h2 class="section-title">
+            Browse by Category
+          </h2>
+        </div>
+        <div class="category-grid stagger-in" id="category-grid">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- Recommended For You Feed (Hidden by default) -->
+      <section class="featured-section" id="foryou-section" style="display: none;">
+        <div class="section-header">
+          <h2 class="section-title">
+            Recommended For You
+          </h2>
+          <button class="btn-sm" style="border: 1px solid var(--accent-emerald); color: var(--accent-emerald);" onclick="ui.openProfileModal()">
+            Edit Profile
+          </button>
+        </div>
+        <p class="hero-subtitle" style="text-align: left; font-size: 14px; margin-top: -10px; margin-bottom: 20px;" id="foryou-reasons">Matching based on your profile.</p>
+        <div class="featured-grid stagger-in" id="foryou-grid">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- Featured Foundations -->
+      <section class="featured-section">
+        <div class="section-header">
+          <h2 class="section-title">
+            Featured Mississippi Foundations
+          </h2>
+          <span class="section-count" id="featured-count"></span>
+        </div>
+        <div class="featured-grid stagger-in" id="featured-grid">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- Grant Opportunities Preview -->
+      <section class="featured-section">
+        <div class="section-header">
+          <h2 class="section-title">
+            Grant Opportunities
+          </h2>
+          <button class="btn-sm primary" onclick="ui.showSection('grants'); ui.renderGrantOpportunities();" style="padding: 8px 20px;">
+            View All Grants →
+          </button>
+        </div>
+        <div class="featured-grid stagger-in" id="grants-preview-grid">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ── Results Section ───────────────────────────────────────────── -->
+    <section class="results-section hidden" id="results-section">
+      <!-- Active Filters -->
+      <div class="active-filters" id="active-filters"></div>
+
+      <!-- Toolbar -->
+      <div class="results-toolbar">
+        <div class="results-info" id="results-info">
+          Search Mississippi nonprofits...
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="view-toggle">
+            <button class="view-btn active" id="view-table" title="Table view" aria-label="Table view">☰</button>
+            <button class="view-btn" id="view-cards" title="Card view" aria-label="Card view">▦</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table View -->
+      <div class="results-table-wrapper" id="results-table-container">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Organization</th>
+              <th>Location</th>
+              <th>Category</th>
+              <th>EIN</th>
+              <th>Type</th>
+              <th style="width: 50px;">Save</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Cards View -->
+      <div class="results-cards hidden" id="results-cards-container">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div class="hidden" id="results-empty">
+        <div class="empty-state">
+          <div class="icon">🔍</div>
+          <h3>No Organizations Found</h3>
+          <p>Try adjusting your search terms or filters. All searches are limited to Mississippi.</p>
+          <button class="btn-sm primary" onclick="ui.resetFilters()" style="margin: 20px auto 0;">Reset All Filters</button>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination" id="pagination">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ── Grants Section ─────────────────────────────────────────────── -->
+    <section class="saved-section hidden" id="grants-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          <span class="icon">💰</span>
+          Grant Opportunities for Mississippi Nonprofits
+        </h2>
+      </div>
+      
+      <!-- Grant Filter Tabs -->
+      <div class="active-filters" id="grant-filter-tabs" style="margin-bottom: 20px;">
+        <span class="active-filter" style="cursor:pointer;" data-grant-filter="all" onclick="ui.filterGrants('all')">All Grants</span>
+        <span class="active-filter" style="cursor:pointer; background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.3); color: #f59e0b;" data-grant-filter="corporate" onclick="ui.filterGrants('corporate')">Corporate</span>
+        <span class="active-filter" style="cursor:pointer; background: rgba(139,92,246,0.15); border-color: rgba(139,92,246,0.3); color: #8b5cf6;" data-grant-filter="foundation" onclick="ui.filterGrants('foundation')">Foundation</span>
+        <span class="active-filter" style="cursor:pointer; background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.3); color: #3b82f6;" data-grant-filter="government" onclick="ui.filterGrants('government')">Government</span>
+        <span class="active-filter" style="cursor:pointer; background: rgba(168,85,247,0.15); border-color: rgba(168,85,247,0.3); color: #a855f7;" data-grant-filter="religious" onclick="ui.filterGrants('religious')">Faith-Based</span>
+        <span class="active-filter" style="cursor:pointer; background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); color: var(--accent-emerald);" data-grant-filter="federal" onclick="ui.filterGrants('federal')">📡 Live Federal (Grants.gov)</span>
+        
+        <div class="view-toggles" style="margin-left: auto; display: flex; gap: 8px;">
+          <button class="btn-sm active" id="grant-view-list" onclick="ui.setGrantView('list')">☰ List</button>
+          <button class="btn-sm" id="grant-view-calendar" onclick="ui.setGrantView('calendar')">📅 Calendar</button>
+        </div>
+      </div>
+
+      <div id="grants-grid-container">
+        <div class="featured-grid stagger-in" id="grants-grid">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <div id="grants-calendar-container" class="hidden">
+        <div class="calendar-wrapper">
+          <div class="calendar-controls">
+            <button class="btn-sm" onclick="ui.prevMonth()">← Prev</button>
+            <h3 id="calendar-month-year">May 2026</h3>
+            <button class="btn-sm" onclick="ui.nextMonth()">Next →</button>
+          </div>
+          <div class="calendar-grid" id="calendar-grid">
+            <!-- Days of week -->
+            <div class="day-name">Sun</div><div class="day-name">Mon</div><div class="day-name">Tue</div><div class="day-name">Wed</div><div class="day-name">Thu</div><div class="day-name">Fri</div><div class="day-name">Sat</div>
+            <!-- Days rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <div id="county-picker-grants" class="county-picker" style="margin-left: auto;">
+          <div class="county-picker-trigger" id="county-trigger-grants">
+            <span class="county-picker-placeholder">📍 All Counties</span>
+          </div>
+          <div class="county-picker-dropdown" id="county-dropdown-grants">
+            <input type="text" class="county-picker-search" placeholder="Search counties..." id="county-search-grants">
+            <div class="county-picker-actions">
+              <button onclick="ui.countySelectAll('grants')">Select All</button>
+              <button onclick="ui.countyClearAll('grants')">Clear All</button>
+              <button onclick="ui.countySelectRegion('grants', 'gulf coast')">Gulf Coast</button>
+              <button onclick="ui.countySelectRegion('grants', 'delta')">Delta</button>
+              <button onclick="ui.countySelectRegion('grants', 'jackson metro')">Jackson Metro</button>
+              <button onclick="ui.countySelectRegion('grants', 'northeast mississippi')">NE MS</button>
+            </div>
+            <div class="county-picker-list" id="county-list-grants">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="featured-grid stagger-in" id="grants-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ── Saved Section ─────────────────────────────────────────────── -->
+    <section class="saved-section hidden" id="saved-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          Saved Organizations
+        </h2>
+      </div>
+      
+      <div class="hidden" id="saved-empty">
+        <div class="saved-empty">
+          <div class="icon">⭐</div>
+          <h3>No Saved Organizations</h3>
+          <p>Search for organizations and click the save button to bookmark them for later.</p>
+        </div>
+      </div>
+      
+      <div class="saved-grid" id="saved-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ── Workspace Section ─────────────────────────────────────────── -->
+    <section class="workspace-section hidden" id="workspace-section">
+      <div class="workspace-container">
+        <div class="workspace-header">
+          <div class="workspace-title">
+            <h2>My Grant <span class="gradient-text">Workspace</span></h2>
+            <p style="color:var(--text-tertiary);">Track your institutional giving pipeline and community intelligence.</p>
+          </div>
+        </div>
+
+        <div class="workspace-stats">
+          <div class="workspace-stat-card">
+            <div class="ws-stat-label">Total Tracked</div>
+            <div class="ws-stat-value" id="ws-stat-total">0</div>
+          </div>
+          <div class="workspace-stat-card">
+            <div class="ws-stat-label">Pending / Submitted</div>
+            <div class="ws-stat-value" id="ws-stat-pending" style="color:var(--accent-gold);">0</div>
+          </div>
+          <div class="workspace-stat-card">
+            <div class="ws-stat-label">Total Awarded</div>
+            <div class="ws-stat-value" id="ws-stat-awarded" style="color:var(--accent-emerald);">$0</div>
+          </div>
+          <div class="workspace-stat-card">
+            <div class="ws-stat-label">Match Confidence</div>
+            <div class="ws-stat-value" id="ws-stat-confidence" style="color:var(--accent-blue);">Pro-Active</div>
+          </div>
+        </div>
+
+        <div class="pipeline-board">
+          <div class="pipeline-col">
+            <div class="pipeline-col-header">
+              <span class="pipeline-col-title">Draft / Research</span>
+              <span class="pipeline-col-count" id="count-draft">0</span>
+            </div>
+            <div id="pipeline-draft" class="pipeline-list"></div>
+          </div>
+          <div class="pipeline-col">
+            <div class="pipeline-col-header">
+              <span class="pipeline-col-title">Submitted</span>
+              <span class="pipeline-col-count" id="count-submitted">0</span>
+            </div>
+            <div id="pipeline-submitted" class="pipeline-list"></div>
+          </div>
+          <div class="pipeline-col">
+            <div class="pipeline-col-header">
+              <span class="pipeline-col-title">Pending Outcome</span>
+              <span class="pipeline-col-count" id="count-pending">0</span>
+            </div>
+            <div id="pipeline-pending" class="pipeline-list"></div>
+          </div>
+          <div class="pipeline-col">
+            <div class="pipeline-col-header" style="border-bottom-color: var(--accent-emerald);">
+              <span class="pipeline-col-title" style="color:var(--accent-emerald);">Awarded</span>
+              <span class="pipeline-col-count" id="count-awarded" style="background:var(--accent-emerald-dim); color:var(--accent-emerald);">0</span>
+            </div>
+            <div id="pipeline-awarded" class="pipeline-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- Detail Modal                                                       -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button class="modal-close" id="modal-close" aria-label="Close modal">&times;</button>
+        <h2 class="modal-org-name" id="modal-org-name">Loading...</h2>
+        <div class="modal-org-subname" id="modal-org-subname"></div>
+        <div class="modal-org-meta" id="modal-org-meta"></div>
+      </div>
+      <div class="modal-body" id="modal-body">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Setup Modal -->
+  <div class="modal-overlay" id="profile-modal" style="display:none;" aria-modal="true" role="dialog">
+    <div class="modal-content" style="max-width: 600px;">
+      <div class="modal-header">
+        <button class="modal-close" id="profile-modal-close" aria-label="Close modal">&times;</button>
+        <h2 class="modal-org-name">My Organization Profile</h2>
+        <div class="modal-org-subname">Set up your profile to activate the "For You" Smart Matching Engine. We'll automatically find the best grants for you.</div>
+      </div>
+      <div class="modal-body profile-setup-body">
+        
+        <div class="profile-field">
+          <label class="profile-label">1. Primary Causes (Select all that apply)</label>
+          <div class="causes-grid" id="profile-causes">
+            <label class="cause-checkbox"><input type="checkbox" value="Education"> Education</label>
+            <label class="cause-checkbox"><input type="checkbox" value="Health"> Health & Wellness</label>
+            <label class="cause-checkbox"><input type="checkbox" value="Hunger Relief"> Hunger Relief</label>
+            <label class="cause-checkbox"><input type="checkbox" value="Community"> Community Dev.</label>
+            <label class="cause-checkbox"><input type="checkbox" value="Arts"> Arts & Culture</label>
+            <label class="cause-checkbox"><input type="checkbox" value="Youth"> Youth & Children</label>
+            <label class="cause-checkbox"><input type="checkbox" value="Environment"> Environment</label>
+            <label class="cause-checkbox"><input type="checkbox" value="Economic"> Economic Dev.</label>
+            <label class="cause-checkbox"><input type="checkbox" value="Religious"> Faith-Based</label>
+            <label class="cause-checkbox"><input type="checkbox" value="Housing"> Housing / Shelter</label>
+          </div>
+        </div>
+
+        <div class="profile-field">
+          <label class="profile-label">2. Operating Counties</label>
+          <div class="county-picker-container">
+            <div class="county-picker-trigger" id="county-trigger-profile">
+              <span class="trigger-text">📍 Select Counties</span>
+            </div>
+            <div class="county-picker-dropdown" id="county-dropdown-profile" style="display:none;">
+              <div class="county-picker-search">
+                <input type="text" id="county-search-profile" placeholder="Search counties...">
+              </div>
+              <div class="county-picker-quick">
+                <button class="quick-btn" onclick="ui.countySelectRegion('profile', 'gulf coast')">Gulf Coast</button>
+                <button class="quick-btn" onclick="ui.countySelectRegion('profile', 'Jackson Metro')">Jackson Metro</button>
+                <button class="quick-btn" onclick="ui.countySelectRegion('profile', 'Delta')">Delta</button>
+                <button class="quick-btn" onclick="ui.countySelectRegion('profile', 'NE Miss')">NE Miss</button>
+              </div>
+              <div class="county-picker-actions">
+                <button class="action-btn" onclick="ui.countySelectAll('profile')">Select All 82</button>
+                <button class="action-btn" onclick="ui.countyClearAll('profile')">Clear All</button>
+              </div>
+              <div class="county-picker-list" id="county-list-profile">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="search-btn" id="save-profile-btn" style="width: 100%; margin-top: 24px;">Save Profile & Find Matches</button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- Footer                                                             -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">Magnolia Intelligence</div>
+      <div class="footer-attribution">
+        Data provided by the <a href="https://projects.propublica.org/nonprofits/" target="_blank">ProPublica Nonprofit Explorer API</a><br>
+        IRS Exempt Organizations Business Master File &amp; Annual Financial Extracts<br>
+        <a href="https://www.irs.gov/charities-non-profits/exempt-organizations-business-master-file-extract-eo-bmf" target="_blank">IRS EO BMF</a> · 
+        <a href="https://www.irs.gov/uac/soi-tax-stats-annual-extract-of-tax-exempt-organization-financial-data" target="_blank">IRS Financial Data</a><br>
+        <br>
+        Built for Mississippi nonprofits and communities 🫶
+      </div>
+  </div>
+
+  <!-- Notes Modal -->
+  <div class="modal-overlay" id="notes-modal" style="display:none;" aria-modal="true">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <button class="modal-close" onclick="ui.closeNotesModal()">&times;</button>
+        <h2 class="modal-org-name" id="notes-grant-name">Community Notes</h2>
+        <div class="modal-org-subname">Manage internal intelligence for this funder. These notes are private to your organization.</div>
+      </div>
+      <div class="notes-modal-content">
+        <textarea id="notes-textarea" class="notes-editor" placeholder="Record interactions with foundation officers, internal feedback on drafts, or community intelligence..."></textarea>
+        <div style="display:flex; justify-content:flex-end;">
+          <button class="btn primary" onclick="ui.saveNotes()">Save Intelligence</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Integration with Core Logic -->
+  <script src="ms-foundations.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
